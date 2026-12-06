@@ -320,7 +320,7 @@ async function fetchCnbc() {
   for (const row of list) {
     if (!row || !row.symbol) continue;
     const parsed = parseCnbcQuote(row);
-    if (parsed) map.set(row.symbol, parsed);
+    if (parsed) map.set(row.symbol, { ...parsed, feed: "CNBC" });
   }
   return map;
 }
@@ -342,7 +342,7 @@ async function fetchFinnhub(key, items) {
         });
         if (!res.ok) return;
         const parsed = parseFinnhub(await res.json(), item.name);
-        if (parsed) map.set(item.symbol, parsed);
+        if (parsed) map.set(item.symbol, { ...parsed, feed: "Finnhub" });
       } catch {
         /* leave the symbol missing */
       }
@@ -388,7 +388,7 @@ async function fetchStocks() {
       if (missing.length && key) {
         const extra = await fetchFinnhub(key, missing);
         extra.forEach((value, symbol) => quotes.set(symbol, value));
-        if ([...quotes.values()].every((q) => (q.meta || "").startsWith("Finnhub"))) source = "Finnhub";
+        if ([...quotes.values()].every((q) => q.feed === "Finnhub")) source = "Finnhub";
         else if (extra.size) source = "CNBC + Finnhub";
       }
     }
@@ -465,24 +465,27 @@ function markCryptoUnavailable(symbol) {
 
 async function fetchCoinbaseStats() {
   let any = false;
-  await Promise.all(
-    CRYPTO.map(async (coin) => {
-      try {
-        const res = await fetch("https://api.exchange.coinbase.com/products/" + coin.product + "/stats", {
-          cache: "no-store",
-          credentials: "omit",
-          signal: AbortSignal.timeout(10000),
-        });
-        if (!res.ok) return;
-        const quote = parseCoinbase(await res.json(), coin.name);
-        if (!quote) return;
-        any = true;
-        applyCrypto(coin.symbol, quote, "coinbase-rest");
-      } catch {
-        /* try the other coins, then the fallback feed */
-      }
-    })
-  );
+  const batchSize = 4;
+  for (let i = 0; i < CRYPTO.length; i += batchSize) {
+    await Promise.all(
+      CRYPTO.slice(i, i + batchSize).map(async (coin) => {
+        try {
+          const res = await fetch("https://api.exchange.coinbase.com/products/" + coin.product + "/stats", {
+            cache: "no-store",
+            credentials: "omit",
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!res.ok) return;
+          const quote = parseCoinbase(await res.json(), coin.name);
+          if (!quote) return;
+          any = true;
+          applyCrypto(coin.symbol, quote, "coinbase-rest");
+        } catch {
+          /* try the other coins, then the fallback feed */
+        }
+      })
+    );
+  }
   return any;
 }
 
