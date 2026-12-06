@@ -114,6 +114,8 @@ let backoff = 1000;
 let reconnectTimer = null;
 let connectTimer = null;
 let geckoAt = 0;
+let cryptoSweep = null;
+let sweepInFlight = false;
 let tapeReady = false;
 
 function readKey() {
@@ -668,24 +670,48 @@ function stopStockTimer() {
   stockTimer = null;
 }
 
-function armCryptoWatchdog() {
-  setTimeout(async () => {
-    await fillCryptoGaps();
-    let good = 0;
-    for (const coin of CRYPTO) {
-      const quote = cryptoState[coin.symbol];
-      if (quote && !quote.unavailable && Number.isFinite(quote.price)) good += 1;
-      else markCryptoUnavailable(coin.symbol);
-    }
-    if (good === 0 && feed.crypto.state !== "live") {
-      feed.crypto.state = "bad";
-      feed.crypto.note = "Data unavailable";
+/* Recurring, WS-state-independent sweep. While the socket is "alive" the 8s
+   poller is off, so a coin the WS never delivers (or that Coinbase's REST seed
+   missed) would otherwise sit "Data unavailable" forever. This keeps a light
+   sweep running regardless of socket state: it only tops up coins with no
+   price (so it never clobbers a live WS quote) and re-derives the
+   "N unavailable" note / bad state. */
+function sweepCrypto() {
+  if (document.hidden || sweepInFlight) return;
+  sweepInFlight = true;
+  fillCryptoGaps()
+    .then(() => {
+      let good = 0;
+      for (const coin of CRYPTO) {
+        const quote = cryptoState[coin.symbol];
+        if (quote && !quote.unavailable && Number.isFinite(quote.price) && quote.price > 0) good += 1;
+        else markCryptoUnavailable(coin.symbol);
+      }
+      if (good === 0 && feed.crypto.state !== "live") {
+        feed.crypto.state = "bad";
+        feed.crypto.note = "Data unavailable";
+      } else if (good < CRYPTO.length && feed.crypto.state !== "loading") {
+        feed.crypto.note = CRYPTO.length - good + " unavailable";
+      } else {
+        feed.crypto.note = "";
+      }
       paintStatus("crypto");
-    } else if (good < CRYPTO.length && feed.crypto.state !== "loading") {
-      feed.crypto.note = CRYPTO.length - good + " unavailable";
-      paintStatus("crypto");
-    }
-  }, 12000);
+    })
+    .finally(() => {
+      sweepInFlight = false;
+    });
+}
+
+function startCryptoSweep() {
+  if (cryptoSweep) return;
+  cryptoSweep = setInterval(sweepCrypto, CRYPTO_POLL_MS);
+}
+
+function stopCryptoSweep() {
+  if (cryptoSweep) {
+    clearInterval(cryptoSweep);
+    cryptoSweep = null;
+  }
 }
 
 function syncKeyState() {
@@ -743,6 +769,7 @@ function wireVisibility() {
       closeWs();
       stopPolling();
       stopStockTimer();
+      stopCryptoSweep();
       return;
     }
     wantWs = true;
@@ -750,6 +777,7 @@ function wireVisibility() {
     fetchStocks();
     startStockTimer();
     pollCrypto();
+    startCryptoSweep();
     connectWs();
   });
 }
@@ -771,7 +799,7 @@ function init() {
   startStockTimer();
   fetchCoinbaseStats().then(() => fillCryptoGaps());
   connectWs();
-  armCryptoWatchdog();
+  startCryptoSweep();
 }
 
 try {

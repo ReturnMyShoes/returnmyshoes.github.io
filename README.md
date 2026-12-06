@@ -1,4 +1,4 @@
-# abs-digi.github.io
+# returnmyshoes.github.io
 
 Static market tape for GitHub Pages. `index.html` is served from the repository root on the default branch. There is no build step and no server.
 
@@ -34,4 +34,4 @@ Open `http://localhost:8765/`. Fetching the file directly (`file://`) will not l
 
 ## GitHub Pages
 
-This is a user site (`abs-digi.github.io`). In the repository Pages settings, deploy from the default branch and the root folder (`/`). `.nojekyll` keeps Jekyll from processing the site.
+This is a user site (`returnmyshoes.github.io`). In the repository Pages settings, deploy from the default branch and the root folder (`/`). `.nojekyll` keeps Jekyll from processing the site.
