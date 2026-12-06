@@ -4,14 +4,54 @@
   --raise: #141820;
   --tape: #0c1016;
   --line: rgba(232, 220, 196, 0.14);
+  --line-strong: rgba(230, 177, 90, 0.75);
   --text: #f4f0e6;
   --muted: #9c9588;
   --amber: #e6b15a;
+  --amber-ink: #1c1406;
   --up: #3ecf8e;
+  --up-soft: rgba(62, 207, 142, 0.15);
   --down: #ff6b6b;
   --flat: #b7b1a6;
+  --shimmer-a: #1a1f29;
+  --shimmer-b: #323948;
+  --banner-line: rgba(255, 107, 107, 0.45);
+  --banner-bg: rgba(255, 107, 107, 0.08);
+  --banner-ink: #ffd4d4;
+  --dialog-bg: #161b24;
+  --backdrop: rgba(0, 0, 0, 0.62);
+  --input-bg: #0b0e13;
+  --glow: rgba(230, 177, 90, 0.1);
   --sans: "Segoe UI", "Avenir Next", "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* Light theme. js/theme.js sets data-theme on <html> before first paint;
+   the dark values above stay the fallback when the script has not run. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --raise: #fffefb;
+  --tape: #eceadf;
+  --line: rgba(44, 38, 26, 0.16);
+  --line-strong: rgba(160, 112, 27, 0.8);
+  --text: #211d15;
+  --muted: #6f6a5e;
+  --amber: #9c6d1a;
+  --amber-ink: #fffdf6;
+  --up: #0e8a52;
+  --up-soft: rgba(14, 138, 82, 0.15);
+  --down: #cd4444;
+  --flat: #8f8a7d;
+  --shimmer-a: #e6e2d6;
+  --shimmer-b: #d6d1c1;
+  --banner-line: rgba(177, 54, 54, 0.45);
+  --banner-bg: rgba(177, 54, 54, 0.08);
+  --banner-ink: #8a2e2e;
+  --dialog-bg: #fffefb;
+  --backdrop: rgba(41, 36, 27, 0.45);
+  --input-bg: #fffefb;
+  --glow: rgba(230, 177, 90, 0.22);
 }
 
 * { box-sizing: border-box; }
@@ -26,7 +66,7 @@ body {
   font-size: 16px;
   line-height: 1.45;
   background:
-    radial-gradient(900px 380px at 8% -10%, rgba(230, 177, 90, 0.1), transparent 50%),
+    radial-gradient(900px 380px at 8% -10%, var(--glow), transparent 50%),
     var(--bg);
 }
 
@@ -137,11 +177,11 @@ button {
   cursor: pointer;
 }
 
-button:hover { border-color: rgba(230, 177, 90, 0.75); }
+button:hover { border-color: var(--line-strong); }
 
 button.primary {
   background: var(--amber);
-  color: #1c1406;
+  color: var(--amber-ink);
   border-color: transparent;
   font-weight: 650;
 }
@@ -153,6 +193,19 @@ a:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  display: none;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.theme-toggle[data-state="system"] [data-icon="system"],
+.theme-toggle[data-state="light"] [data-icon="light"],
+.theme-toggle[data-state="dark"] [data-icon="dark"] {
+  display: block;
 }
 
 .tape {
@@ -242,7 +295,7 @@ input:focus-visible {
 
 .dot[data-state="live"] {
   background: var(--up);
-  box-shadow: 0 0 0 4px rgba(62, 207, 142, 0.15);
+  box-shadow: 0 0 0 4px var(--up-soft);
 }
 
 .dot[data-state="poll"] { background: var(--amber); }
@@ -289,7 +342,7 @@ input:focus-visible {
   color: transparent;
   border-radius: 6px;
   max-width: 8ch;
-  background: linear-gradient(90deg, #1a1f29 25%, #323948 37%, #1a1f29 63%);
+  background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 37%, var(--shimmer-a) 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -344,22 +397,22 @@ input:focus-visible {
 .banner {
   margin: 16px 0 0;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 107, 107, 0.45);
+  border: 1px solid var(--banner-line);
   border-radius: 10px;
-  background: rgba(255, 107, 107, 0.08);
-  color: #ffd4d4;
+  background: var(--banner-bg);
+  color: var(--banner-ink);
 }
 
 dialog {
   border: 1px solid var(--line);
-  background: #161b24;
+  background: var(--dialog-bg);
   color: var(--text);
   border-radius: 16px;
   padding: 22px;
   width: min(460px, 92vw);
 }
 
-dialog::backdrop { background: rgba(0, 0, 0, 0.62); }
+dialog::backdrop { background: var(--backdrop); }
 
 dialog h2 { margin-bottom: 8px; }
 
@@ -385,7 +438,7 @@ input[type="text"] {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #0b0e13;
+  background: var(--input-bg);
   color: var(--text);
 }
 

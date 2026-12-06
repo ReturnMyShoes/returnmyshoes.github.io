@@ -731,6 +731,13 @@ function closeDialog() {
   dialog.removeAttribute("open");
 }
 
+function wireTheme() {
+  const button = document.getElementById("theme-toggle");
+  if (!button || !window.rmsTheme) return;
+  window.rmsTheme.apply();
+  button.addEventListener("click", () => window.rmsTheme.cycle());
+}
+
 function wireSettings() {
   const dialog = document.getElementById("settings");
   const input = document.getElementById("finnhub-key");
@@ -796,6 +803,7 @@ function init() {
   };
   tick();
   setInterval(tick, 1000);
+  wireTheme();
   wireSettings();
   wireVisibility();
   fetchStocks();

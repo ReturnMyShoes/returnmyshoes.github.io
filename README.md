@@ -24,6 +24,10 @@ A scrolling tape sits above a card grid. The page prints a number only when a fe
 
 The optional Finnhub key is stored in `localStorage` as `markets.finnhubKey`. It is sent only to `finnhub.io`. Do not commit a key.
 
+## Theme
+
+The page has light and dark modes. The **Theme** button in the header cycles System → Light → Dark; System follows the OS `prefers-color-scheme` and stays in sync with it live. The choice is stored in `localStorage` as `markets.theme` (`light` or `dark`; absent means System). `js/theme.js` runs in `<head>` before first paint and sets `data-theme` on `<html>`, so there is no flash; all colors are tokens in `css/styles.css`.
+
 ## Local preview
 
 ```bash
